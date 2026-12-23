@@ -1,4 +1,4 @@
-# Inventaris UKM
+# Sistem Inventaris UKM
 
 Aplikasi Next.js untuk pengajuan peminjaman inventaris UKM dan pengelolaan Admin. Anggota mengajukan barang melalui formulir publik, sementara Admin memproses reservasi, penyerahan, pengembalian, penyesuaian stok, dan audit melalui PostgreSQL.
 
