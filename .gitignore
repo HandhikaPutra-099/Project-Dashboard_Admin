@@ -1,0 +1,14 @@
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+node_modules/
+.next/
+out/
+coverage/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+
+# Local agent skills
+.agents/
