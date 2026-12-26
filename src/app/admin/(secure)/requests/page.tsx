@@ -1,4 +1,5 @@
 import { listRequests } from "@/lib/loans";
+import { ActionSheet } from "../../action-sheet";
 import { ActionNotice, formatDate, StatusLabel } from "../../notice";
 import { ConfirmSubmit } from "../../confirm-submit";
 import {
@@ -53,11 +54,11 @@ export default async function RequestsPage({
                       <span className="table-subtext">{request.requester_contact ?? request.reference_number}</span>
                       {request.purpose && <span className="table-subtext">Tujuan: {request.purpose}</span>}
                     </th>
-                    <td>{request.item_name}{request.archived_at ? " · Diarsipkan" : ""}</td>
-                    <td>{request.quantity}</td>
-                    <td>{formatDate(request.start_date)} – {formatDate(request.end_date)}</td>
-                    <td><StatusLabel status={request.status} /></td>
-                    <td>
+                    <td data-label="Barang">{request.item_name}{request.archived_at ? " · Diarsipkan" : ""}</td>
+                    <td data-label="Jumlah">{request.quantity}</td>
+                    <td data-label="Periode">{formatDate(request.start_date)} – {formatDate(request.end_date)}</td>
+                    <td data-label="Status"><StatusLabel status={request.status} /></td>
+                    <td data-label="Tindakan">
                       {request.status === "PENDING" && (
                         <div className="row-actions">
                           <form action={approveRequestAction}>
@@ -69,8 +70,7 @@ export default async function RequestsPage({
                               Setujui
                             </ConfirmSubmit>
                           </form>
-                          <details>
-                            <summary>Tolak</summary>
+                          <ActionSheet trigger="Tolak" title={`Tolak pengajuan ${request.reference_number}`}>
                             <form action={rejectRequestAction} className="inline-form">
                               <input type="hidden" name="loanId" value={request.id} />
                               <div className="field">
@@ -84,7 +84,7 @@ export default async function RequestsPage({
                                 Konfirmasi penolakan
                               </ConfirmSubmit>
                             </form>
-                          </details>
+                          </ActionSheet>
                         </div>
                       )}
                       {request.status === "RESERVED" && (
@@ -98,8 +98,7 @@ export default async function RequestsPage({
                               Serahkan barang
                             </ConfirmSubmit>
                           </form>
-                          <details>
-                            <summary>Ubah reservasi</summary>
+                          <ActionSheet trigger="Ubah reservasi" title={`Ubah reservasi ${request.reference_number}`}>
                             <form action={editReservationAction} className="inline-form">
                               <input type="hidden" name="loanId" value={request.id} />
                               <div className="field">
@@ -120,9 +119,8 @@ export default async function RequestsPage({
                               </div>
                               <button className="button button-secondary" type="submit">Simpan perubahan</button>
                             </form>
-                          </details>
-                          <details>
-                            <summary>Batalkan reservasi</summary>
+                          </ActionSheet>
+                          <ActionSheet trigger="Batalkan reservasi" title={`Batalkan reservasi ${request.reference_number}`}>
                             <form action={cancelReservationAction} className="inline-form">
                               <input type="hidden" name="loanId" value={request.id} />
                               <div className="field">
@@ -136,7 +134,7 @@ export default async function RequestsPage({
                                 Konfirmasi pembatalan
                               </ConfirmSubmit>
                             </form>
-                          </details>
+                          </ActionSheet>
                         </div>
                       )}
                       {!["PENDING", "RESERVED"].includes(request.status) && (

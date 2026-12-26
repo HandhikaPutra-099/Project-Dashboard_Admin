@@ -11,6 +11,7 @@ const ibmPlexSans = IBM_Plex_Sans({
 export const metadata: Metadata = {
   title: "Inventaris UKM",
   description: "Form peminjaman inventaris dan dashboard Admin UKM.",
+  icons: { icon: "data:," },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

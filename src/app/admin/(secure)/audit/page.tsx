@@ -1,4 +1,5 @@
 import { listAuditLogs } from "@/lib/loans";
+import { ActionSheet } from "../../action-sheet";
 
 export default async function AuditPage() {
   const entries = await listAuditLogs();
@@ -29,22 +30,21 @@ export default async function AuditPage() {
               <tbody>
                 {entries.map((entry) => (
                   <tr key={String(entry.id)}>
-                    <td>{new Intl.DateTimeFormat("id-ID", {
+                    <td data-label="Waktu">{new Intl.DateTimeFormat("id-ID", {
                       dateStyle: "medium",
                       timeStyle: "short",
                       timeZone: "Asia/Jakarta",
                     }).format(new Date(String(entry.created_at)))}</td>
-                    <td>{String(entry.actor_email ?? "Pemohon publik / sistem")}</td>
-                    <td>{String(entry.action)}</td>
-                    <td>{String(entry.entity_type)} · {String(entry.entity_id)}</td>
-                    <td>
-                      <details>
-                        <summary>Lihat perubahan</summary>
+                    <td data-label="Pelaku">{String(entry.actor_email ?? "Pemohon publik / sistem")}</td>
+                    <td data-label="Tindakan">{String(entry.action)}</td>
+                    <td data-label="Entitas">{String(entry.entity_type)} · {String(entry.entity_id)}</td>
+                    <td data-label="Perubahan">
+                      <ActionSheet trigger="Lihat perubahan" title={`Perubahan ${String(entry.action)}`}>
                         <pre className="audit-json">{JSON.stringify({
                           before: entry.before,
                           after: entry.after,
                         }, null, 2)}</pre>
-                      </details>
+                      </ActionSheet>
                     </td>
                   </tr>
                 ))}

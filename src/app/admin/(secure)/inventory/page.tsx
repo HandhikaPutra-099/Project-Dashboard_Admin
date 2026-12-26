@@ -1,4 +1,5 @@
 import { listInventory, getStockReconciliation } from "@/lib/inventory";
+import { ActionSheet } from "../../action-sheet";
 import { ActionNotice } from "../../notice";
 import { ConfirmSubmit } from "../../confirm-submit";
 import { adjustInventoryAction, archiveInventoryAction, createInventoryAction } from "../../actions";
@@ -30,6 +31,32 @@ export default async function InventoryPage({
           <h1>Inventaris</h1>
           <p className="muted">Kelola saldo berdasarkan kondisi dan status peminjaman.</p>
         </div>
+        <ActionSheet
+          trigger="Tambah barang"
+          title="Tambah barang"
+          className="button button-primary inventory-fab"
+          triggerAriaLabel="Tambah barang"
+        >
+          <form action={createInventoryAction} className="stack">
+            <div className="field">
+              <label htmlFor="item-name">Nama barang</label>
+              <input id="item-name" name="name" required maxLength={120} />
+            </div>
+            <div className="field">
+              <label htmlFor="item-category">Kategori <span className="muted">(opsional)</span></label>
+              <input id="item-category" name="category" maxLength={80} />
+            </div>
+            <div className="field">
+              <label htmlFor="item-description">Deskripsi</label>
+              <textarea id="item-description" name="description" maxLength={1000} />
+            </div>
+            <div className="field field-compact">
+              <label htmlFor="initial-quantity">Jumlah awal</label>
+              <input id="initial-quantity" name="initialQuantity" type="number" min={0} max={100000} defaultValue={0} required />
+            </div>
+            <button className="button button-primary" type="submit">Simpan barang</button>
+          </form>
+        </ActionSheet>
       </header>
       <ActionNotice searchParams={searchParams} />
       {reconciliation.length > 0 && (
@@ -46,30 +73,6 @@ export default async function InventoryPage({
           </ul>
         </section>
       )}
-      <section className="surface stack" aria-labelledby="create-item-heading">
-        <h2 id="create-item-heading">Tambah barang</h2>
-        <form action={createInventoryAction} className="stack">
-          <div className="form-grid">
-            <div className="field">
-              <label htmlFor="item-name">Nama barang</label>
-              <input id="item-name" name="name" required maxLength={120} />
-            </div>
-            <div className="field">
-              <label htmlFor="item-category">Kategori <span className="muted">(opsional)</span></label>
-              <input id="item-category" name="category" maxLength={80} />
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor="item-description">Deskripsi</label>
-            <textarea id="item-description" name="description" maxLength={1000} />
-          </div>
-          <div className="field field-compact">
-            <label htmlFor="initial-quantity">Jumlah awal</label>
-            <input id="initial-quantity" name="initialQuantity" type="number" min={0} max={100000} defaultValue={0} required />
-          </div>
-          <button className="button button-primary" type="submit">Simpan barang</button>
-        </form>
-      </section>
       <section className="surface stack" aria-labelledby="inventory-list-heading">
         <div className="section-heading">
           <div>
@@ -100,16 +103,27 @@ export default async function InventoryPage({
                       <strong>{item.name}</strong>
                       <span className="table-subtext">{item.category ?? "Tanpa kategori"}{item.archivedAt ? " · Diarsipkan" : ""}</span>
                     </th>
-                    <td>{item.total}</td>
-                    <td>{item.available}</td>
-                    <td>{item.reserved}</td>
-                    <td>{item.borrowed}</td>
-                    <td>{item.damaged}</td>
-                    <td>
-                      {!item.archivedAt && (
-                        <div className="row-actions">
-                          <details>
-                            <summary>Ubah stok</summary>
+                    <td data-label="Total">{item.total}</td>
+                    <td data-label="Tersedia">{item.available}</td>
+                    <td data-label="Dipesan">{item.reserved}</td>
+                    <td data-label="Dipinjam">{item.borrowed}</td>
+                    <td data-label="Rusak">{item.damaged}</td>
+                    <td data-label="Kelola">
+                      <div className="row-actions">
+                        <ActionSheet trigger="Detail" title={item.name}>
+                          <dl className="inventory-detail-list">
+                            <div><dt>Kategori</dt><dd>{item.category ?? "Tanpa kategori"}</dd></div>
+                            <div><dt>Deskripsi</dt><dd>{item.description || "Tidak ada deskripsi."}</dd></div>
+                            <div><dt>Total fisik</dt><dd>{item.total}</dd></div>
+                            <div><dt>Tersedia</dt><dd>{item.available}</dd></div>
+                            <div><dt>Dipesan</dt><dd>{item.reserved}</dd></div>
+                            <div><dt>Dipinjam</dt><dd>{item.borrowed}</dd></div>
+                            <div><dt>Rusak</dt><dd>{item.damaged}</dd></div>
+                          </dl>
+                        </ActionSheet>
+                        {!item.archivedAt && (
+                          <>
+                            <ActionSheet trigger="Ubah stok" title={`Ubah stok: ${item.name}`}>
                             <form action={adjustInventoryAction} className="inline-form">
                               <input type="hidden" name="itemId" value={item.id} />
                               <div className="field">
@@ -138,8 +152,8 @@ export default async function InventoryPage({
                               </div>
                               <button className="button button-secondary" type="submit">Simpan penyesuaian</button>
                             </form>
-                          </details>
-                          {!item.archivedAt && <form action={archiveInventoryAction}>
+                            </ActionSheet>
+                            <form action={archiveInventoryAction}>
                             <input type="hidden" name="id" value={item.id} />
                             <ConfirmSubmit
                               className="button button-danger"
@@ -147,9 +161,10 @@ export default async function InventoryPage({
                             >
                               Arsipkan
                             </ConfirmSubmit>
-                          </form>}
-                        </div>
-                      )}
+                            </form>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

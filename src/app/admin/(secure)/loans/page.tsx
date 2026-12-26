@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { listLoans } from "@/lib/loans";
+import { ActionSheet } from "../../action-sheet";
 import { ActionNotice, formatDate, StatusLabel } from "../../notice";
 import { ConfirmSubmit } from "../../confirm-submit";
 import { recordReturnAction, writeOffAction } from "../../actions";
@@ -50,18 +51,17 @@ export default async function LoansPage({
                         <strong>{loan.requester_name ?? "Data pemohon dianonimkan"}</strong>
                         <span className="table-subtext">{loan.requester_contact ?? loan.reference_number}</span>
                       </th>
-                      <td>{loan.item_name}</td>
-                      <td>{loan.quantity}</td>
-                      <td>{outstanding}</td>
-                      <td>{formatDate(loan.end_date)}</td>
-                      <td>
+                      <td data-label="Barang">{loan.item_name}</td>
+                      <td data-label="Jumlah awal">{loan.quantity}</td>
+                      <td data-label="Sisa">{outstanding}</td>
+                      <td data-label="Jatuh tempo">{formatDate(loan.end_date)}</td>
+                      <td data-label="Status">
                         {loan.is_overdue && <span className="status-label status-warning">Terlambat</span>}
                         {!loan.is_overdue && <StatusLabel status={loan.status} />}
                       </td>
-                      <td>
+                      <td data-label="Pencatatan">
                         <div className="row-actions">
-                          <details>
-                            <summary>Catat pengembalian</summary>
+                          <ActionSheet trigger="Catat pengembalian" title={`Pengembalian: ${loan.item_name}`}>
                             <form action={recordReturnAction} className="inline-form">
                               <input type="hidden" name="loanId" value={loan.id} />
                               <input type="hidden" name="operationId" value={randomUUID()} />
@@ -80,9 +80,8 @@ export default async function LoansPage({
                               </div>
                               <button className="button button-primary" type="submit">Simpan pengembalian</button>
                             </form>
-                          </details>
-                          <details>
-                            <summary>Catat kehilangan</summary>
+                          </ActionSheet>
+                          <ActionSheet trigger="Catat kehilangan" title={`Catat kehilangan: ${loan.item_name}`}>
                             <form action={writeOffAction} className="inline-form">
                               <input type="hidden" name="loanId" value={loan.id} />
                               <input type="hidden" name="operationId" value={randomUUID()} />
@@ -101,7 +100,7 @@ export default async function LoansPage({
                                 Konfirmasi write-off
                               </ConfirmSubmit>
                             </form>
-                          </details>
+                          </ActionSheet>
                         </div>
                       </td>
                     </tr>

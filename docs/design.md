@@ -1,130 +1,79 @@
-# Design System — saya mau membuat project dashboard admin untuk sistem peminj
+# Design System — Inventaris UKM
 
-> Baca file ini sebelum membuat atau mengubah UI apa pun. Semua warna, font, radius, dan spacing WAJIB lewat token di bawah. Jangan menulis hex atau ukuran acak di komponen.
+> Gunakan token di dokumen ini untuk seluruh UI. Arah mint dan teal mengadaptasi referensi CoachPro ke dashboard kerja UKM, tanpa menyalin aset atau layout olahraga.
 
-## 1. Gaya: Corporate
+## Arah visual
 
-Rapi, padat informasi, terpercaya. Cocok untuk dashboard dan tool bisnis.
+- **Karakter:** profesional, ringan, dan mudah dipindai saat memproses stok serta transaksi.
+- **Palet:** teal untuk tindakan utama, mint untuk permukaan navigasi dan penanda pendukung, netral untuk teks dan dasar halaman. Warna status hanya digunakan untuk makna status.
+- **Tipografi:** IBM Plex Sans yang sudah dipakai aplikasi, konsisten pada judul dan isi agar tabel serta formulir mudah dibaca.
+- **Komposisi:** sidebar desktop; ringkasan operasional dan aktivitas aktual pada dashboard; tabel menjadi kartu pada layar sempit.
+- **Motif:** teal menandai tindakan atau tujuan yang perlu perhatian; mint membingkai navigasi dan konteks sekunder.
+- **Elevasi:** border halus sebagai pemisah utama. Shadow tipis hanya untuk permukaan card; sheet/dialog memakai elevasi lebih kuat.
+- **Motion:** hover/focus dan transisi singkat saja, untuk memberi umpan balik; hormati `prefers-reduced-motion`.
 
-- Mode tema: **Light**
-- Font heading: **IBM Plex Sans**, font body: **IBM Plex Sans** (Google Fonts)
-- Radius dasar: **6px**
+## Token warna
 
-## 2. Warna
-
-| Token | Hex | Dipakai untuk |
+| Token | Nilai | Penggunaan |
 |---|---|---|
-| `primary` | `#1D4ED8` | CTA utama, state aktif, fokus, link penting |
-| `secondary` | `#0F766E` | Aksen pendukung, badge, highlight sekunder |
-| `neutral` | `#64748B` | Teks, border, background permukaan, ikon |
-| `background` (light) | `#F8FAFC` | Latar halaman |
-| `success` | `#16A34A` | Berhasil, status aktif |
-| `warning` | `#D97706` | Peringatan |
-| `danger` | `#DC2626` | Error, aksi hapus |
+| `primary-50` | `#F0FAF8` | Latar teal yang sangat ringan |
+| `primary-100` | `#DDF3EF` | Hover mint dan permukaan aktif ringan |
+| `primary-200` | `#BDE7DF` | Border aksen |
+| `primary-300` | `#8DD4C9` | Aksen dekoratif terbatas |
+| `primary-400` | `#4FB8A9` | Aksen teal |
+| `primary-500` | `#0F766E` | CTA dan state utama |
+| `primary-600` | `#0A5E57` | Hover CTA |
+| `primary-700` | `#07504A` | Teks/ikon aktif |
+| `primary-800` | `#06413C` | Teal gelap |
+| `primary-900` | `#04332F` | Kontras tinggi |
+| `primary-950` | `#022521` | Teks teal tergelap |
+| `secondary-50` | `#F2FAF8` | Sidebar dan highlight mint |
+| `secondary-100` | `#E2F3EF` | Permukaan mint |
+| `secondary-200` | `#CBEAE3` | Border/area mint |
+| `secondary-300` | `#A9DBD2` | Aksen mint |
+| `secondary-400` | `#7CC9BC` | Aksen mint gelap |
+| `secondary-500` | `#55B5A7` | Aksen turquoise |
+| `secondary-600` | `#3D998D` | Turquoise gelap |
+| `secondary-700` | `#2D7C73` | Turquoise tua |
+| `secondary-800` | `#215F59` | Teks mint gelap |
+| `secondary-900` | `#174741` | Kontras tinggi |
+| `secondary-950` | `#0E302C` | Kontras tertinggi |
+| `neutral-50` … `neutral-950` | Skala netral di `src/app/globals.css` | Teks, border, dan permukaan |
+| `background` | `#F4F8F7` | Latar aplikasi |
+| `white` | `#FFFFFF` | Card dan dialog |
+| `success` | `#16A34A` | Berhasil |
+| `warning` | `#D97706` | Perlu perhatian |
+| `warning-border` | `#B45309` | Batas card yang dapat diklik dengan status terlambat |
+| `danger` | `#DC2626` | Error dan tindakan destruktif |
 
-### Skala shade (50 paling terang, 950 paling gelap; 500 = warna dasar)
+Teks normal minimal 4.5:1 dan teks besar minimal 3:1. Untuk permukaan teal gunakan teks putih; untuk permukaan mint gunakan `neutral-900` atau `primary-800`. Status selalu mempunyai label teks, bukan warna saja.
 
-| Token | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `primary` | `#F3F7FE` | `#E7EEFD` | `#C3D5FA` | `#A0BCF5` | `#5D88E8` | `#1D4ED8` | `#153DAE` | `#0E2D85` | `#071E5F` | `#030F3B` | `#01041B` |
-| `secondary` | `#F4F8F7` | `#E9F1F0` | `#C8DCD9` | `#A7C7C2` | `#659E97` | `#0F766E` | `#0A5E57` | `#054741` | `#03312D` | `#011C19` | `#000908` |
-| `neutral` | `#F7F8F9` | `#EEF0F3` | `#D6DBE1` | `#BEC5CF` | `#909CAD` | `#64748B` | `#4F5C6F` | `#3B4554` | `#28303A` | `#161B23` | `#07090D` |
+## Tipografi
 
-### Kontras (WCAG)
+Gunakan IBM Plex Sans yang sudah dimuat lewat `next/font/google`.
 
-- Teks di atas `primary`: pakai `#FFFFFF` (rasio 6.7:1).
-- Teks utama mode light: `neutral-900` `#161B23` di atas `#F8FAFC` (rasio 16.5:1).
-- Minimal 4.5:1 untuk teks biasa, 3:1 untuk teks besar dan ikon. Cek ulang kalau mengganti warna.
+| Peran | Ukuran / line-height | Weight |
+|---|---|---|
+| H1 desktop | 36 / 44 px | 700 |
+| H1 mobile | 30 / 38 px | 700 |
+| H2 | 22 / 30 px | 600 |
+| Body | 16 / 24 px | 400 |
+| Small / label | 14 / 20 px | 400 / 500 |
 
-## 3. Tipografi
+## Spacing, radius, dan elevasi
 
-| Peran | Font | Ukuran / line-height | Weight |
-|---|---|---|---|
-| Display | IBM Plex Sans | 48px / 56px | 700 |
-| H1 | IBM Plex Sans | 36px / 44px | 700 |
-| H2 | IBM Plex Sans | 28px / 36px | 600 |
-| H3 | IBM Plex Sans | 22px / 30px | 600 |
-| Body | IBM Plex Sans | 16px / 24px | 400 |
-| Small | IBM Plex Sans | 14px / 20px | 400 |
-| Label | IBM Plex Sans | 14px / 20px | 500 |
+- Spacing memakai kelipatan 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
+- Radius kontrol: 8 px. Card: 14 px. Bottom sheet: 16 px di sisi atas. Status label: 9999 px.
+- Shadow card tipis; satu level tambahan hanya untuk dialog/sheet. Jangan menambah glow atau blur untuk permukaan biasa.
+- Lebar konten Admin maksimum 1440 px; tabel memakai ruang yang tersedia, kartu menggantikan tabel sampai lebar 900 px.
+- Sidebar desktop tetap terlihat mulai 681 px. Navigasi bawah dan safe area dipakai sampai 680 px.
 
-Di mobile, turunkan Display ke 36px dan H1 ke 30px.
+## Komponen dan aksesibilitas
 
-## 4. Spacing, radius, elevasi
-
-- Spacing kelipatan 4px: 4, 8, 12, 16, 24, 32, 48, 64.
-- Radius: `6px` untuk tombol, input, kartu; `9999px` untuk badge/avatar.
-- Elevasi: maksimal 2 level shadow (kartu, lalu modal/dropdown). Utamakan border `neutral-200` daripada shadow.
-- Lebar konten maksimal 1200px; area baca teks panjang maksimal 70 karakter per baris.
-
-## 5. Komponen
-
-- **Button primary**: bg `primary-500`, teks `#FFFFFF`, hover `primary-600`, tinggi 40px (mobile 44px), padding x 16px.
-- **Button secondary**: bg `neutral-100`, teks `neutral-900`, hover `neutral-200`.
-- **Button outline**: border 1px `primary-500`, teks `primary-600`, bg transparan.
-- **Button destructive**: bg `danger`, teks putih. Wajib ada konfirmasi untuk aksi hapus.
-- **Input**: tinggi 40px, border `neutral-300`, fokus ring 2px `primary-500`, label di atas field, pesan error `danger` di bawah field.
-- **Card**: bg putih (light) / `neutral-900` (dark), border `neutral-200` / `neutral-800`, padding 16–24px.
-- **Navigasi**: item aktif pakai `primary-500` (ikon/teks atau pill bg `primary-50`), item lain `neutral-500`.
-- **State wajib**: setiap komponen interaktif punya hover, focus-visible, disabled, dan loading. Setiap list punya empty state.
-
-## 6. Do & Don't
-
-- Tabel dan form adalah komponen utama: rapikan kolom, rata kanan untuk angka, header tabel sticky.
-- Density sedang: padding sel 8–12px, jangan terlalu longgar seperti landing page.
-- Pakai satu set ikon saja (mis. Lucide), ukuran 16/20/24px. Jangan pakai emoji sebagai ikon.
-- Jangan pakai gradient ungu-biru generik atau glassmorphism kecuali diminta.
-- Jangan menambah warna baru di luar token. Butuh variasi? Ambil dari skala shade.
-- Semua elemen interaktif bisa diakses keyboard dan punya focus ring yang terlihat.
-
-## 7. Token siap pakai
-
-Tailwind CSS v4: taruh di CSS utama, lalu kelas seperti `bg-primary-500`, `text-neutral-900`, `font-heading`, `rounded-base` langsung tersedia. Tanpa Tailwind: ganti `@theme` menjadi `:root` dan pakai `var(--color-primary-500)`.
-
-```css
-@theme {
-  --color-primary-50: #F3F7FE;
-  --color-primary-100: #E7EEFD;
-  --color-primary-200: #C3D5FA;
-  --color-primary-300: #A0BCF5;
-  --color-primary-400: #5D88E8;
-  --color-primary-500: #1D4ED8;
-  --color-primary-600: #153DAE;
-  --color-primary-700: #0E2D85;
-  --color-primary-800: #071E5F;
-  --color-primary-900: #030F3B;
-  --color-primary-950: #01041B;
-  --color-secondary-50: #F4F8F7;
-  --color-secondary-100: #E9F1F0;
-  --color-secondary-200: #C8DCD9;
-  --color-secondary-300: #A7C7C2;
-  --color-secondary-400: #659E97;
-  --color-secondary-500: #0F766E;
-  --color-secondary-600: #0A5E57;
-  --color-secondary-700: #054741;
-  --color-secondary-800: #03312D;
-  --color-secondary-900: #011C19;
-  --color-secondary-950: #000908;
-  --color-neutral-50: #F7F8F9;
-  --color-neutral-100: #EEF0F3;
-  --color-neutral-200: #D6DBE1;
-  --color-neutral-300: #BEC5CF;
-  --color-neutral-400: #909CAD;
-  --color-neutral-500: #64748B;
-  --color-neutral-600: #4F5C6F;
-  --color-neutral-700: #3B4554;
-  --color-neutral-800: #28303A;
-  --color-neutral-900: #161B23;
-  --color-neutral-950: #07090D;
-  --color-background: #F8FAFC;
-  --color-on-primary: #FFFFFF;
-  --color-success: #16A34A;
-  --color-warning: #D97706;
-  --color-danger: #DC2626;
-  --radius-base: 6px;
-  --font-heading: "IBM Plex Sans", sans-serif;
-  --font-sans: "IBM Plex Sans", sans-serif;
-}
-```
-
-Tailwind v3 atau framework lain: petakan nama token yang sama di config tema.
+- Tombol utama memakai `primary-500` dengan teks putih, tinggi 40 px desktop dan minimal 44 px mobile.
+- Input memakai latar putih, border netral, label terlihat, dan ring fokus teal.
+- Card memakai permukaan putih, border mint/netral, dan shadow lembut.
+- Sidebar memakai permukaan mint; item aktif memakai teal dan kontras yang cukup.
+- Status persetujuan, pinjaman, selesai, penolakan, dan keterlambatan dibedakan melalui label dan warna semantik.
+- Semua kontrol harus memiliki perilaku nyata, nama yang dapat diakses, state hover/fokus/disabled, dan dapat digunakan dengan keyboard.
+- Tabel menyimpan header yang jelas pada desktop dan beralih menjadi card berlabel pada layar sempit.

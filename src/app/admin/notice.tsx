@@ -1,3 +1,5 @@
+import { DismissibleNotice } from "./dismissible-notice";
+
 export async function ActionNotice({
   searchParams,
 }: {
@@ -5,7 +7,7 @@ export async function ActionNotice({
 }) {
   const { error, success } = await searchParams;
   if (error) return <p className="notice notice-error" role="alert">{error}</p>;
-  if (success) return <p className="notice notice-success" role="status">{success}</p>;
+  if (success) return <DismissibleNotice>{success}</DismissibleNotice>;
   return null;
 }
 
@@ -20,9 +22,8 @@ export function StatusLabel({ status }: { status: string }) {
     RETURNED: "Dikembalikan",
     LOST: "Kehilangan selesai",
   };
-  const warning = status === "LOST";
   return (
-    <span className={warning ? "status-label status-warning" : "status-label"}>
+    <span className={`status-label status-${status.toLowerCase().replaceAll("_", "-")}`}>
       {labels[status] ?? status}
     </span>
   );
