@@ -29,7 +29,7 @@ Aplikasi Next.js untuk pengajuan peminjaman inventaris UKM dan pengelolaan Admin
 2. Salin `.env.example` menjadi `.env.local`, lalu isi URL PostgreSQL, URL aplikasi, dan tiga secret unik. Buat secret acak minimal 32 byte menggunakan password manager atau secret manager. Jangan menaruh nilainya di command history, output log, atau repository. Buat nilai terpisah untuk `BETTER_AUTH_SECRET`, `RATE_LIMIT_SECRET`, dan `CRON_SECRET`. Jangan commit `.env.local`.
 
    - `DATABASE_URL`: URL koneksi runtime, gunakan connection pool provider bila deployment serverless memerlukannya.
-   - `DIRECT_URL`: koneksi PostgreSQL langsung untuk migrasi. Bila tidak tersedia, runner memakai `DATABASE_URL`.
+   - `DIRECT_URL`: koneksi PostgreSQL langsung untuk migrasi. Runner migrasi wajib memakai URL ini dan tidak fallback ke `DATABASE_URL`.
    - `BETTER_AUTH_URL`: origin aplikasi, misalnya `http://localhost:3000` atau URL production. Origin ini menjadi satu-satunya trusted origin.
    - `BETTER_AUTH_SECRET`: secret Better Auth minimal 32 byte dan harus berbeda dari secret lain.
    - `RATE_LIMIT_SECRET`: kunci HMAC untuk menyamarkan alamat rate-limit, minimal 32 byte dan berbeda dari secret lain.
@@ -78,9 +78,11 @@ Tes unit tidak memerlukan database. Untuk menjalankan tes transaksi integrasi, s
 
 ```powershell
 $env:DATABASE_URL="postgresql://..."
+$env:DIRECT_URL=$env:DATABASE_URL
 npm run db:migrate
 $env:TEST_DATABASE_URL=$env:DATABASE_URL
 npm test
+Remove-Item Env:DIRECT_URL
 Remove-Item Env:DATABASE_URL
 Remove-Item Env:TEST_DATABASE_URL
 ```

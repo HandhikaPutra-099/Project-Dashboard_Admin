@@ -127,7 +127,7 @@ Keep loan, return, stock movement, and audit records linked by stable identifier
 - [x] Protect stock updates with non-negative constraints, state guards, row locks, idempotency keys, and deferred cross-table consistency triggers.
 - [x] Record actor, timestamp, action, entity, and relevant before/after values without copying requester contact details into audit payloads.
 - [x] Implement 12-month anonymization without deleting operational records.
-- [ ] Extend concurrency integration tests to reservation edits/cancellations, returns, adjustments, and write-offs. Current tests cover concurrent approval and duplicate operation handling.
+- [ ] Extend concurrency integration tests to competing distinct return and loss operations. Existing tests cover concurrent approvals, reservation edits/cancellations, duplicate return/loss operations, and stock adjustments.
 
 ### UX, accessibility, and design
 

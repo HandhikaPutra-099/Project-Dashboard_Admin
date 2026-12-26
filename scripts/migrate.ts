@@ -7,11 +7,11 @@ import { Pool } from "pg";
 loadEnvConfig(process.cwd());
 
 const migrationDirectory = fileURLToPath(new URL("../db/migrations/", import.meta.url));
-const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+const connectionString = process.env.DIRECT_URL;
 
 async function main(): Promise<void> {
   if (!connectionString) {
-    throw new Error("Set DIRECT_URL or DATABASE_URL before running migrations.");
+    throw new Error("Set DIRECT_URL before running migrations.");
   }
 
   const pool = new Pool({ connectionString, max: 1, connectionTimeoutMillis: 5000 });

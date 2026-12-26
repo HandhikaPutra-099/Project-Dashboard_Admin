@@ -5,7 +5,7 @@ import { betterAuthRateLimitStorage } from "./rate-limit";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 const integration = databaseUrl ? describe : describe.skip;
-const baseURL = "http://localhost:3000";
+const baseURL = "https://localhost:3000";
 const password = "Legacy-compatible-password-12";
 let auth: typeof import("./auth").auth;
 let adminId = "";
@@ -19,39 +19,50 @@ integration("Better Auth Admin authentication", () => {
       BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
       RATE_LIMIT_SECRET: process.env.RATE_LIMIT_SECRET,
+      NODE_ENV: process.env.NODE_ENV,
+      TEST: process.env.TEST,
     };
     process.env.DATABASE_URL = databaseUrl;
     process.env.BETTER_AUTH_URL = baseURL;
     process.env.BETTER_AUTH_SECRET = "test-only-better-auth-secret-32-bytes-minimum";
     process.env.RATE_LIMIT_SECRET = "test-only-rate-limit-secret-32-bytes-minimum";
 
-    const [{ auth: configuredAuth }, { hashPassword: createHash }] = await Promise.all([
-      import("./auth"),
-      import("./password"),
-    ]);
-    auth = configuredAuth;
-    adminId = randomUUID();
-    inactiveAdminId = randomUUID();
-    const passwordHash = await createHash(password);
+    Reflect.set(process.env, "NODE_ENV", "production");
+    process.env.TEST = "false";
+    try {
+      const [{ auth: configuredAuth }, { hashPassword: createHash }] = await Promise.all([
+        import("./auth"),
+        import("./password"),
+      ]);
+      auth = configuredAuth;
+      adminId = randomUUID();
+      inactiveAdminId = randomUUID();
+      const passwordHash = await createHash(password);
 
-    await transaction(async (client) => {
-      for (const [id, email, deactivatedAt] of [
-        [adminId, `${adminId}@test.invalid`, null],
-        [inactiveAdminId, `${inactiveAdminId}@test.invalid`, new Date()],
-      ] as const) {
-        await client.query(
-          `INSERT INTO users (
-             id, email, password_hash, name, email_verified, deactivated_at
-           ) VALUES ($1, $2, $3, 'Test Admin', TRUE, $4)`,
-          [id, email, passwordHash, deactivatedAt],
-        );
-        await client.query(
-          `INSERT INTO auth_accounts (id, account_id, provider_id, user_id, password)
-           VALUES ($1, $2, 'credential', $3, $4)`,
-          [randomUUID(), id, id, passwordHash],
-        );
-      }
-    });
+      await transaction(async (client) => {
+        for (const [id, email, deactivatedAt] of [
+          [adminId, `${adminId}@test.invalid`, null],
+          [inactiveAdminId, `${inactiveAdminId}@test.invalid`, new Date()],
+        ] as const) {
+          await client.query(
+            `INSERT INTO users (
+               id, email, password_hash, name, email_verified, deactivated_at
+             ) VALUES ($1, $2, $3, 'Test Admin', TRUE, $4)`,
+            [id, email, passwordHash, deactivatedAt],
+          );
+          await client.query(
+            `INSERT INTO auth_accounts (id, account_id, provider_id, user_id, password)
+             VALUES ($1, $2, 'credential', $3, $4)`,
+            [randomUUID(), id, id, passwordHash],
+          );
+        }
+      });
+    } finally {
+      if (originalEnvironment.NODE_ENV === undefined) Reflect.deleteProperty(process.env, "NODE_ENV");
+      else Reflect.set(process.env, "NODE_ENV", originalEnvironment.NODE_ENV);
+      if (originalEnvironment.TEST === undefined) delete process.env.TEST;
+      else process.env.TEST = originalEnvironment.TEST;
+    }
   });
 
   afterAll(async () => {
@@ -85,6 +96,7 @@ integration("Better Auth Admin authentication", () => {
     const setCookie = response.headers.get("set-cookie");
     if (!cookie || !setCookie) throw new Error("Better Auth did not set a session cookie.");
     expect(setCookie).toMatch(/HttpOnly/i);
+    expect(setCookie).toMatch(/Secure/i);
     expect(setCookie).toMatch(/SameSite=Strict/i);
     const requestHeaders = new Headers({ cookie });
     expect((await auth.api.getSession({ headers: requestHeaders }))?.user.id).toBe(adminId);
@@ -107,6 +119,32 @@ integration("Better Auth Admin authentication", () => {
       [adminId],
     );
     expect(logoutAudit.rowCount).toBe(1);
+  });
+
+  it("rejects incorrect passwords without creating a session", async () => {
+    const response = await auth.handler(
+      new Request(`${baseURL}/api/auth/sign-in/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: baseURL },
+        body: JSON.stringify({ email: `${adminId}@test.invalid`, password: "incorrect-password" }),
+      }),
+    );
+
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(response.headers.get("set-cookie") ?? "").not.toContain("session_token=");
+  });
+
+  it("rejects sign-in requests from untrusted origins", async () => {
+    const response = await auth.handler(
+      new Request(`${baseURL}/api/auth/sign-in/email`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "https://attacker.example" },
+        body: JSON.stringify({ email: `${adminId}@test.invalid`, password }),
+      }),
+    );
+
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(response.headers.get("set-cookie") ?? "").not.toContain("session_token=");
   });
 
   it("rejects public registration and sessions for deactivated Admins", async () => {

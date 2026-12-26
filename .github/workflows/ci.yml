@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: ukm_inventory_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-postgres-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ukm_inventory_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:ci-only-postgres-password@localhost:5432/ukm_inventory_ci
+      DIRECT_URL: postgresql://postgres:ci-only-postgres-password@localhost:5432/ukm_inventory_ci
+      TEST_DATABASE_URL: postgresql://postgres:ci-only-postgres-password@localhost:5432/ukm_inventory_ci
+      BETTER_AUTH_URL: https://localhost:3000
+      BETTER_AUTH_SECRET: ci-only-better-auth-secret-32-bytes-minimum
+      RATE_LIMIT_SECRET: ci-only-rate-limit-secret-32-bytes
+      CRON_SECRET: ci-only-cron-secret-32-bytes
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Require the integration-test database
+        run: |
+          if [ -z "$TEST_DATABASE_URL" ]; then
+            echo "::error::TEST_DATABASE_URL is required; integration tests must not be skipped."
+            exit 1
+          fi
+
+      - run: npm run db:migrate
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
