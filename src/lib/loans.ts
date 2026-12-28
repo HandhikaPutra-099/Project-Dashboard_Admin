@@ -575,6 +575,34 @@ export async function getDashboardSummary(): Promise<{
   return result.rows[0];
 }
 
+export async function getMonthlyHandoverTrend(): Promise<Array<{ month: string; handovers: number }>> {
+  const result = await query<{ month: string; handovers: number }>(
+    `WITH months AS (
+       SELECT generate_series(
+         date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta') - interval '11 months',
+         date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'),
+         interval '1 month'
+       ) AS month
+     ),
+     handover_counts AS (
+       SELECT date_trunc('month', handed_over_at AT TIME ZONE 'Asia/Jakarta') AS month,
+              count(*)::int AS handovers
+       FROM loan_requests
+       WHERE handed_over_at >= (
+         (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta') - interval '11 months')
+         AT TIME ZONE 'Asia/Jakarta'
+       )
+       GROUP BY 1
+     )
+     SELECT to_char(months.month, 'YYYY-MM') AS month,
+            COALESCE(handover_counts.handovers, 0)::int AS handovers
+     FROM months
+     LEFT JOIN handover_counts USING (month)
+     ORDER BY months.month`,
+  );
+  return result.rows;
+}
+
 export async function listAuditLogs(): Promise<Array<Record<string, unknown>>> {
   const result = await query(
     `SELECT a.id, a.action, a.entity_type, a.entity_id, a.before, a.after, a.created_at,

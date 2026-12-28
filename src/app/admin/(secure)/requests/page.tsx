@@ -1,4 +1,5 @@
 import { listRequests } from "@/lib/loans";
+import { AdminPageHeading } from "../../admin-page-heading";
 import { ActionSheet } from "../../action-sheet";
 import { ActionNotice, formatDate, StatusLabel } from "../../notice";
 import { ConfirmSubmit } from "../../confirm-submit";
@@ -18,13 +19,11 @@ export default async function RequestsPage({
   const requests = await listRequests();
   return (
     <div className="stack">
-      <header className="page-heading">
-        <div>
-          <p className="muted">UKM · Peminjaman</p>
-          <h1>Pengajuan</h1>
-          <p className="muted">Tinjau pengajuan, pesan stok, dan catat penyerahan secara terpisah.</p>
-        </div>
-      </header>
+      <AdminPageHeading
+        eyebrow="UKM · Peminjaman"
+        title="Pengajuan"
+        description="Tinjau pengajuan, pesan stok, dan catat penyerahan secara terpisah."
+      />
       <ActionNotice searchParams={searchParams} />
       <section className="surface stack" aria-labelledby="requests-heading">
         <div>

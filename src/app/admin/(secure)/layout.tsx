@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { logoutAction } from "../logout-action";
 import { AdminSidebarNavigation, MobileAdminNavigation } from "../mobile-admin-navigation";
+import { PageMotion } from "../page-motion";
 import { PullToRefresh } from "../pull-to-refresh";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,9 @@ export default async function SecureAdminLayout({ children }: Readonly<{ childre
         </footer>
       </aside>
       <main id="main-content" className="admin-main">
-        <PullToRefresh>{children}</PullToRefresh>
+        <PageMotion>
+          <PullToRefresh>{children}</PullToRefresh>
+        </PageMotion>
       </main>
       <MobileAdminNavigation>
         <form action={logoutAction}>

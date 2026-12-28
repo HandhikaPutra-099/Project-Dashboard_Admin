@@ -10,7 +10,7 @@
 - **Komposisi:** sidebar desktop; ringkasan operasional dan aktivitas aktual pada dashboard; tabel menjadi kartu pada layar sempit.
 - **Motif:** teal menandai tindakan atau tujuan yang perlu perhatian; mint membingkai navigasi dan konteks sekunder.
 - **Elevasi:** border halus sebagai pemisah utama. Shadow tipis hanya untuk permukaan card; sheet/dialog memakai elevasi lebih kuat.
-- **Motion:** hover/focus dan transisi singkat saja, untuk memberi umpan balik; hormati `prefers-reduced-motion`.
+- **Motion:** entrance halaman dan reveal konten pendukung yang singkat membantu orientasi; angka dashboard hanya menghitung saat halaman dibuka, dan sheet memberi umpan balik saat membuka/menutup. Seluruh motion non-esensial mengikuti `prefers-reduced-motion`.
 
 ## Token warna
 

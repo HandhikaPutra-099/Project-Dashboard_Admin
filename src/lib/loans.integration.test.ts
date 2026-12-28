@@ -13,6 +13,7 @@ import {
   cancelReservation,
   createPublicRequest,
   editReservation,
+  getMonthlyHandoverTrend,
   handOverRequest,
   recordReturn,
   writeOffLoan,
@@ -146,7 +147,10 @@ integration("PostgreSQL loan and stock transactions", () => {
 
     const remainingId = loanIds.find((id) => id !== reservedId)!;
     await approveRequest(adminId, remainingId);
+    const handoversBefore = (await getMonthlyHandoverTrend()).reduce((sum, month) => sum + month.handovers, 0);
     await handOverRequest(adminId, remainingId);
+    const handoversAfter = (await getMonthlyHandoverTrend()).reduce((sum, month) => sum + month.handovers, 0);
+    expect(handoversAfter).toBe(handoversBefore + 1);
     const returnOperationId = randomUUID();
     const returnInput = {
       loanId: remainingId,

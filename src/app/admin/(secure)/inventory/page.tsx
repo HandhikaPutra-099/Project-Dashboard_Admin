@@ -1,4 +1,5 @@
 import { listInventory, getStockReconciliation } from "@/lib/inventory";
+import { AdminPageHeading } from "../../admin-page-heading";
 import { ActionSheet } from "../../action-sheet";
 import { ActionNotice } from "../../notice";
 import { ConfirmSubmit } from "../../confirm-submit";
@@ -25,39 +26,39 @@ export default async function InventoryPage({
   ]);
   return (
     <div className="stack">
-      <header className="page-heading">
-        <div>
-          <p className="muted">UKM · Inventaris</p>
-          <h1>Inventaris</h1>
-          <p className="muted">Kelola saldo berdasarkan kondisi dan status peminjaman.</p>
-        </div>
-        <ActionSheet
-          trigger="Tambah barang"
-          title="Tambah barang"
-          className="button button-primary inventory-fab"
-          triggerAriaLabel="Tambah barang"
-        >
-          <form action={createInventoryAction} className="stack">
-            <div className="field">
-              <label htmlFor="item-name">Nama barang</label>
-              <input id="item-name" name="name" required maxLength={120} />
-            </div>
-            <div className="field">
-              <label htmlFor="item-category">Kategori <span className="muted">(opsional)</span></label>
-              <input id="item-category" name="category" maxLength={80} />
-            </div>
-            <div className="field">
-              <label htmlFor="item-description">Deskripsi</label>
-              <textarea id="item-description" name="description" maxLength={1000} />
-            </div>
-            <div className="field field-compact">
-              <label htmlFor="initial-quantity">Jumlah awal</label>
-              <input id="initial-quantity" name="initialQuantity" type="number" min={0} max={100000} defaultValue={0} required />
-            </div>
-            <button className="button button-primary" type="submit">Simpan barang</button>
-          </form>
-        </ActionSheet>
-      </header>
+      <AdminPageHeading
+        eyebrow="UKM · Inventaris"
+        title="Inventaris"
+        description="Kelola saldo berdasarkan kondisi dan status peminjaman."
+        actions={
+          <ActionSheet
+            trigger="Tambah barang"
+            title="Tambah barang"
+            className="button button-primary inventory-fab"
+            triggerAriaLabel="Tambah barang"
+          >
+            <form action={createInventoryAction} className="stack">
+              <div className="field">
+                <label htmlFor="item-name">Nama barang</label>
+                <input id="item-name" name="name" required maxLength={120} />
+              </div>
+              <div className="field">
+                <label htmlFor="item-category">Kategori <span className="muted">(opsional)</span></label>
+                <input id="item-category" name="category" maxLength={80} />
+              </div>
+              <div className="field">
+                <label htmlFor="item-description">Deskripsi</label>
+                <textarea id="item-description" name="description" maxLength={1000} />
+              </div>
+              <div className="field field-compact">
+                <label htmlFor="initial-quantity">Jumlah awal</label>
+                <input id="initial-quantity" name="initialQuantity" type="number" min={0} max={100000} defaultValue={0} required />
+              </div>
+              <button className="button button-primary" type="submit">Simpan barang</button>
+            </form>
+          </ActionSheet>
+        }
+      />
       <ActionNotice searchParams={searchParams} />
       {reconciliation.length > 0 && (
         <section className="notice notice-error" role="alert">

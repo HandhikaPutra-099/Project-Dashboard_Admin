@@ -1,17 +1,16 @@
 import { listAuditLogs } from "@/lib/loans";
+import { AdminPageHeading } from "../../admin-page-heading";
 import { ActionSheet } from "../../action-sheet";
 
 export default async function AuditPage() {
   const entries = await listAuditLogs();
   return (
     <div className="stack">
-      <header className="page-heading">
-        <div>
-          <p className="muted">UKM · Administrasi</p>
-          <h1>Audit aktivitas</h1>
-          <p className="muted">Riwayat 200 tindakan terbaru. Data kontak pemohon tidak disalin ke audit.</p>
-        </div>
-      </header>
+      <AdminPageHeading
+        eyebrow="UKM · Administrasi"
+        title="Audit aktivitas"
+        description="Riwayat 200 tindakan terbaru. Data kontak pemohon tidak disalin ke audit."
+      />
       <section className="surface stack">
         {entries.length === 0 ? (
           <p className="muted">Belum ada aktivitas yang tercatat.</p>

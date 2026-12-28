@@ -1,6 +1,9 @@
 import Link from "next/link";
-import { getDashboardSummary, listAuditLogs } from "@/lib/loans";
+import { getDashboardSummary, getMonthlyHandoverTrend, listAuditLogs } from "@/lib/loans";
 import { listInventory } from "@/lib/inventory";
+import { AdminPageHeading } from "../admin-page-heading";
+import { HandoverTrendChart, StockDistributionChart } from "../dashboard-charts";
+import { DashboardMetrics } from "../dashboard-metrics";
 
 const activityLabels: Record<string, string> = {
   "admin.login": "Admin masuk",
@@ -26,10 +29,11 @@ function formatActivityDate(value: unknown): string {
 }
 
 export default async function AdminDashboardPage() {
-  const [summary, inventory, activities] = await Promise.all([
+  const [summary, inventory, activities, handovers] = await Promise.all([
     getDashboardSummary(),
     listInventory(),
     listAuditLogs(),
+    getMonthlyHandoverTrend(),
   ]);
   const stock = inventory.reduce(
     (total, item) => ({
@@ -37,8 +41,9 @@ export default async function AdminDashboardPage() {
       available: total.available + item.available,
       reserved: total.reserved + item.reserved,
       borrowed: total.borrowed + item.borrowed,
+      damaged: total.damaged + item.damaged,
     }),
-    { physical: 0, available: 0, reserved: 0, borrowed: 0 },
+    { physical: 0, available: 0, reserved: 0, borrowed: 0, damaged: 0 },
   );
   const metrics = [
     { label: "Total unit fisik", value: stock.physical, note: `${summary.items} jenis barang`, href: "/admin/inventory" },
@@ -56,32 +61,14 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <div className="stack">
-      <header className="page-heading">
-        <div>
-          <p className="muted">Inventaris UKM</p>
-          <h1>Dashboard</h1>
-          <p className="muted">Pantau stok dan dahulukan pengajuan atau pengembalian yang perlu ditangani.</p>
-        </div>
-      </header>
+    <div className="stack dashboard-page">
+      <AdminPageHeading
+        eyebrow="Inventaris UKM"
+        title="Dashboard"
+        description="Pantau stok dan dahulukan pengajuan atau pengembalian yang perlu ditangani."
+      />
 
-      <section className="summary-grid" aria-label="Ringkasan operasional">
-        {metrics.map((metric) => (
-          <Link
-            className={[
-              "summary-card",
-              metric.priority ? "summary-card-priority" : "",
-              metric.warning ? "summary-card-warning" : "",
-            ].filter(Boolean).join(" ")}
-            href={metric.href}
-            key={metric.label}
-          >
-            <span>{metric.label}</span>
-            <strong>{metric.value}</strong>
-            <span className="summary-note">{metric.note}</span>
-          </Link>
-        ))}
-      </section>
+      <DashboardMetrics metrics={metrics} />
 
       <div className="dashboard-sections">
         <section className="surface stack dashboard-activity" aria-labelledby="activity-heading">
@@ -117,17 +104,21 @@ export default async function AdminDashboardPage() {
           )}
         </section>
 
-        <section className="surface stack" aria-labelledby="actions-heading">
-          <div>
-            <h2 id="actions-heading">Akses cepat</h2>
-            <p className="muted">Lanjutkan pekerjaan operasional.</p>
-          </div>
-          <div className="dashboard-action-list">
-            <Link className="button button-primary" href="/admin/requests">Tinjau pengajuan</Link>
-            <Link className="button button-secondary" href="/admin/loans">Catat pengembalian</Link>
-            <Link className="button button-secondary" href="/admin/inventory">Kelola inventaris</Link>
-          </div>
-        </section>
+        <div className="dashboard-side-stack">
+          <StockDistributionChart totals={stock} />
+          <HandoverTrendChart months={handovers} />
+          <section className="surface stack dashboard-quick-actions" aria-labelledby="actions-heading">
+            <div>
+              <h2 id="actions-heading">Akses cepat</h2>
+              <p className="muted">Lanjutkan pekerjaan operasional.</p>
+            </div>
+            <div className="dashboard-action-list">
+              <Link className="button button-primary" href="/admin/requests">Tinjau pengajuan</Link>
+              <Link className="button button-secondary" href="/admin/loans">Catat pengembalian</Link>
+              <Link className="button button-secondary" href="/admin/inventory">Kelola inventaris</Link>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

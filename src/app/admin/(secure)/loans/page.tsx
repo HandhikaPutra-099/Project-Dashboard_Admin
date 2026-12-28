@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { listLoans } from "@/lib/loans";
+import { AdminPageHeading } from "../../admin-page-heading";
 import { ActionSheet } from "../../action-sheet";
 import { ActionNotice, formatDate, StatusLabel } from "../../notice";
 import { ConfirmSubmit } from "../../confirm-submit";
@@ -13,13 +14,11 @@ export default async function LoansPage({
   const loans = await listLoans();
   return (
     <div className="stack">
-      <header className="page-heading">
-        <div>
-          <p className="muted">UKM · Peminjaman</p>
-          <h1>Sedang dipinjam</h1>
-          <p className="muted">Catat pengembalian yang benar-benar diterima atau kehilangan yang telah dikonfirmasi.</p>
-        </div>
-      </header>
+      <AdminPageHeading
+        eyebrow="UKM · Peminjaman"
+        title="Sedang dipinjam"
+        description="Catat pengembalian yang benar-benar diterima atau kehilangan yang telah dikonfirmasi."
+      />
       <ActionNotice searchParams={searchParams} />
       <section className="surface stack">
         {loans.length === 0 ? (
